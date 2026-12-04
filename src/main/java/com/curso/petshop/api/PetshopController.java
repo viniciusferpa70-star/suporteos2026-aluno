@@ -9,6 +9,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
+@io.swagger.v3.oas.annotations.tags.Tag(name="Petshop - Tutores, pets e banho e tosa")
 @RequestMapping("/api")
 public class PetshopController {
     private final PetshopService service;

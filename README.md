@@ -1,57 +1,46 @@
-# Petshop 2026 — Banho e Tosa
+# Petshop 2026 - Loja, pets e banho e tosa
 
-Projeto didático Java 21 / Spring Boot 4, PostgreSQL e Liquibase. Novo domínio independente da demonstração de produtos, preservada como backup.
+**Autor: Vinicius Portela Nunes de Oliveira**
 
-## Modelo e regras
+Projeto temático das aulas 00 a 17: tutores, pets, atendimentos, loja de rações/acessórios, estoque, vendas, autenticação JWT e auditoria.
 
-- Tutor: nome, e-mail único (normalizado em minúsculas), telefone.
-- Pet: nome, espécie (CACHORRO ou GATO), raça e tutor obrigatório. Um tutor pode ter vários pets.
-- Atendimento: código único, pet, serviço (BANHO, TOSA ou BANHO_E_TOSA), data/hora futura no cadastro, valor positivo, observações e estado AGENDADO/CONCLUIDO.
-- Cada atendimento pertence a um pet. Concluir duas vezes retorna conflito.
-- Dados da coleção são fictícios. Datas são geradas para amanhã; cada execução gera identificadores novos.
+## Entrega
+Leia [o mapa das aulas, decisões e atividades](docs/ENTREGA-AULAS-00-17.md). O módulo de loja e segurança é uma adaptação atribuída da referência didática de [Jefferson Ar Passerini](https://github.com/jeffersonarpasserini/suporteos2026), commit 5625f85ef3108ef18277d08ad81ad1106352f363. O núcleo petshop foi preservado e integrado. Não foram fabricadas tags retroativas de aulas.
 
-## Arquitetura
+## Requisitos e configuração
+Java 21, PostgreSQL 17 e Maven Wrapper. Use bancos exclusivos do petshop, nunca o banco do Catálogo de Cursos.
+1. Crie petshop2026_dev e petshop2026_test, conforme scripts/criar-bancos.sql, ajustando o usuário local.
+2. Copie .env.example para .env. Configure DB_DEV_URL/USERNAME/PASSWORD e DB_TEST_URL/USERNAME/PASSWORD.
+3. Gere JWT_SECRET aleatório de pelo menos 32 bytes em Base64. Nunca versione a chave ou use a chave dos testes em desenvolvimento/produção.
+4. Em banco vazio, configure INITIAL_ADMIN_NAME, EMAIL, CPF fictício válido para demonstração, LOGIN e PASSWORD. Ative INITIAL_ADMIN_ENABLED=true somente no primeiro provisionamento; depois retorne para false.
+5. Inicie: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`.
+6. Saúde: http://localhost:8080/api/health. Swagger: http://localhost:8080/swagger-ui.html. OpenAPI: /v3/api-docs.
 
-Controller HTTP → DTO com Bean Validation → Service transacional → Repository JPA → PostgreSQL.
-O mapper transforma entidades em respostas dentro da transação, sem expor relacionamentos JPA diretamente no JSON.
-Liquibase cria as tabelas; Hibernate apenas valida o esquema. A migração 004 adiciona observações preservando registros.
+Geração da chave no PowerShell:
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+Não divulgue o resultado. No profile prod, a documentação interativa e o documento OpenAPI ficam desativados.
 
-## Executar
+## Demonstração no Postman
+Importe **postman/Petshop-Completo.postman_collection.json**. Configure adminLogin/adminPassword localmente com o administrador provisionado. Execute as pastas na ordem: autenticação e perfis, loja, vendas, tokens/auditoria e, ao final, tutores, pets e banho e tosa. Não exporte valores preenchidos de senhas ou tokens. A coleção antiga de banho e tosa foi preservada como histórico; agora suas rotas exigem Bearer Token.
 
-1. Configure Java 21 e PostgreSQL 17.
-2. Crie os bancos com `scripts/criar-bancos.sql`, um comando por vez no pgAdmin, conectado como administrador.
-3. Copie `.env.example` para `.env` e configure as credenciais locais. Nunca versione `.env`.
-4. `./mvnw.cmd test` executa testes de domínio, API, migrações e rollback no banco petshop2026_test.
-5. `./mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev` inicia na porta 8080.
-6. Importe `postman/Petshop2026.postman_collection.json` e execute a coleção na ordem.
+## Testes
+```powershell
+.\mvnw.cmd clean verify
+```
+O profile test usa DB_TEST_* e uma chave JWT descartável exclusiva dos testes. Não aponte testes ao banco de produção. O build exige 70% de cobertura de linhas e 40% de branches. Relatório em target/site/jacoco/index.html; os testes cobrem domínio, integração PostgreSQL, API, permissões, rollback, tokens e concorrência. Evidências sanitizadas ficam em docs/evidencias.
 
-Os bancos locais são petshop2026_dev/test/diff/reference. O usuário local suporteos_app foi reaproveitado; isso não muda o tema nem acessa as tabelas do banco antigo. Em produção, configure DB_URL, DB_USERNAME e DB_PASSWORD e use o perfil prod.
+## Rotas e acesso
+- /api/tutores, /api/pets, /api/atendimentos e PATCH /api/atendimentos/{id}/concluir.
+- /api/grupos-produtos e /api/produtos: cadastro, consulta, alteração, exclusão, status, filtros, paginação e entradas/saídas de estoque.
+- /api/pessoas, /api/clientes, /api/colaboradores, /api/fornecedores e /api/vendas.
+- /api/autenticacao/login, /refresh, /logout e /logout-todos.
+- /api/contas-acesso e /api/auditoria-seguranca.
 
-## API
+OPERADOR atende e opera a loja. ADMINISTRADOR também gerencia contas, perfis, exclusões e auditoria. Ausência de autenticação retorna 401; falta de permissão, 403. DTOs evitam ciclos JSON. Segredos não são gravados na auditoria. Logout revoga refresh, não JWT já emitido.
 
-| Recurso | Operações |
-|---|---|
-| /api/health | GET |
-| /api/tutores | POST, GET |
-| /api/tutores/{id} | GET |
-| /api/pets | POST, GET |
-| /api/pets/{id} | GET |
-| /api/atendimentos | POST, GET |
-| /api/atendimentos/{id} | GET |
-| /api/atendimentos/{id}/concluir | PATCH |
+## Compatibilidade e limites
+As migrações antigas de tutor/pet/atendimento não foram alteradas; a loja foi acrescentada ao master. Os bancos antigos continuam preservados. Backup do estado anterior: branch backup/petshop-antes-aula17. A versão de produtos anterior ao petshop também permanece em backup/produtos-2026-09-17.
 
-Respostas: 201 criação; 200 consulta/conclusão; 400 validação/JSON; 404 referência ou recurso ausente; 409 duplicidade/conclusão repetida.
-
-## Conteúdo didático
-
-Há modelagem, persistência, perfis, changelogs, repositories, transações, DTOs, mapper e testes HTTP. A mudança de tema não fabrica commits ou tags retroativos de aulas. Revisões teóricas e eventuais exigências específicas do professor devem ser conferidas à parte.
-
-Os materiais em `docs/00aula` a `docs/07aula` são referências do curso e podem apresentar o exemplo de produtos do professor. O tema implementado nesta branch é o petshop. Veja o [roteiro da apresentação](docs/APRESENTAR-PETSHOP.md).
-
-Validação em 17/09/2026: 14 testes Java aprovados e 14 requisições com 24 verificações aprovadas no Newman e na interface do Postman.
-
-## Backup
-
-A versão anterior está preservada na branch [backup/produtos-2026-09-17](https://github.com/viniciusferpa70-star/suporteos2026-aluno/tree/backup/produtos-2026-09-17). O histórico anterior permanece acessível. Os bancos do petshop são separados dos bancos antigos.
-
-Backups locais do banco, arquivos `.env` e credenciais não são publicados neste repositório.
+Tutor operacional e Pessoa fiscal são cadastros distintos. Não há integração de pagamentos, agenda por profissional, MFA ou autorização por proprietário. A referência é didática; implantação pública exige HTTPS, gestão de segredos, retenção e controles complementares. Não há frontend nesta entrega.

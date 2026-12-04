@@ -12,6 +12,8 @@ target/
 *.ear
 
 # Logs
+*.dump
+docs/evidencias/*token*
 *.log
 logs/
 

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('OPERADOR','ADMINISTRADOR')")
 @Transactional(readOnly = true)
 public class PetshopService {
     public static class NaoEncontrado extends RuntimeException {
@@ -52,7 +53,7 @@ public class PetshopService {
     public List<AtendimentoResponse> listarAtendimentos() { return atendimentos.findAll().stream().map(mapper::response).toList(); }
     @Transactional
     public AtendimentoResponse concluir(Long id) {
-        Atendimento a=atendimento(id);
+        Atendimento a=atendimentos.buscarParaConclusao(id).orElseThrow(()->new NaoEncontrado("Atendimento não encontrado"));
         if(a.getStatus()!=Atendimento.Status.AGENDADO) throw new Conflito("Atendimento já concluído");
         a.concluir();
         return mapper.response(a);

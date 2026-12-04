@@ -25,7 +25,7 @@ class PersistenciaTest {
         assertFalse(tutores.existsByEmail(email));
     }
     @Test void liquibaseAplicouEvolucao() {
-        assertEquals(4,jdbc.queryForObject("SELECT count(*) FROM databasechangelog",Integer.class));
+        assertEquals(43,jdbc.queryForObject("SELECT count(*) FROM databasechangelog",Integer.class));
         assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='atendimento' AND column_name='observacoes'",Integer.class));
     }
 }

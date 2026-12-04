@@ -3,3 +3,19 @@ databaseChangeLog:
       file: db/changelog/changes/001-petshop.sql
   - include:
       file: db/changelog/changes/002-observacoes.sql
+  - include:
+      file: db/changelog/changes/001-create-grupo-produto.yaml
+  - include:
+      file: db/changelog/changes/002-create-produto.yaml
+  - include:
+      file: db/changelog/changes/003-fornecedor-e-estoque-minimo.yaml
+  - include:
+      file: db/changelog/changes/004-unique-nome-grupo-produto.yaml
+  - include:
+      file: db/changelog/changes/005-pessoas-clientes-vendas.yaml
+  - include:
+      file: db/changelog/changes/006-contas-acesso.yaml
+  - include:
+      file: db/changelog/changes/007-sessoes-refresh-token.yaml
+  - include:
+      file: db/changelog/changes/008-auditoria-protecao-autenticacao.yaml

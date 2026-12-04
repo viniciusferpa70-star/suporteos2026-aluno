@@ -34,9 +34,14 @@ public class Atendimento {
             throw new IllegalArgumentException("Código, pet, serviço e data são obrigatórios");
         if (valor == null || valor.signum() <= 0 || valor.scale() > 2)
             throw new IllegalArgumentException("Valor deve ser positivo, com até duas casas decimais");
+        validarObservacoes(observacoes);
         this.codigo = codigo.trim(); this.pet = pet; this.servico = servico;
         this.dataHora = dataHora; this.valor = valor; this.observacoes = observacoes;
         this.status = Status.AGENDADO;
+    }
+    private static void validarObservacoes(String texto) {
+        if (texto != null && texto.length() > 500)
+            throw new IllegalArgumentException("Observações devem ter no máximo 500 caracteres");
     }
     public void concluir() {
         if (status != Status.AGENDADO) throw new IllegalStateException("Atendimento já concluído");

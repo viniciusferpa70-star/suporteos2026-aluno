@@ -15,8 +15,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test") @Transactional
+@org.springframework.security.test.context.support.WithMockUser(roles="OPERADOR")
 class PetshopApiTest {
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.web.context.WebApplicationContext context;
+    @org.junit.jupiter.api.BeforeEach
+    void configurarSegurancaMockMvc() {
+        mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context)
+            .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity()).build();
+    }
     @Autowired TutorRepository tutores;
     @Autowired PetRepository pets;
     private String body(String codigo) {

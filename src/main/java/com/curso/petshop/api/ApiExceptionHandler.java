@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.util.*;
 
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = PetshopController.class)
 public class ApiExceptionHandler {
     public record ApiError(Instant timestamp, int status, String message, String path, Map<String,String> fields) {}
     private ResponseEntity<ApiError> error(HttpStatus s,String m,HttpServletRequest r,Map<String,String> f) {

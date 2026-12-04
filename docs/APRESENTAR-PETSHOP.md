@@ -1,5 +1,13 @@
 # Apresentação pelo Postman
 
+## Versão atual: aulas 00 a 17
+
+Use agora `postman/Petshop-Completo.postman_collection.json`. Configure o administrador inicial conforme o README e informe adminLogin/adminPassword apenas nas variáveis locais do Postman. Execute todas as pastas na ordem. As requisições de tutores, pets e atendimentos estão na última pasta e usam o token administrativo capturado no login. As rotas antigas passaram a exigir autenticação; sem token, o retorno esperado é 401.
+
+O roteiro abaixo descreve apenas a demonstração original de banho e tosa, preservada para consulta. A contagem de 24 verificações não representa a coleção completa atual.
+
+## Roteiro original de banho e tosa
+
 1. Inicie PostgreSQL e a aplicação com Java 21 e perfil dev, conforme o README.
 2. Importe `postman/Petshop2026.postman_collection.json`.
 3. Selecione a coleção **Petshop 2026 - Banho e Tosa - Apresentação** e clique Run.
